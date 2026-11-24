@@ -7,11 +7,17 @@ import os
 import sys
 import time
 import tkinter as tk
+import webbrowser
 from tkinter import filedialog, messagebox, ttk
 
 from . import __version__
 from .theme import PALETTE as P
 from .theme import apply_theme, dark_title_bar
+
+REPO_URL = "https://github.com/Bagareal/step2glb"
+# GitHub mark, 16 px PNG: muted and highlighted.
+GITHUB_ICON = "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAACIklEQVQ4jYWTzUtUYRTGf+edacaxKK0WbcJaBEWMQf0B0YcLC2o3iwinMBoL54booC2CKxRpxpRz0xyQRvsT3LipoUVBuCmkWrTpg3Y5ocmEDt57WnjvMA3JPKvznvOc5z3P4X2FOmSdQtyV0DVRPaNwAEDgqwcvxJPpzK2uD7V8CYJcLhddp+URoinA1Av78ICpcinWZ9uJSlUgl8tFK2bXvCqntmisR7FcinXadqJiANZk52O/+T1KD8qiT/wFlDZD/STIDYEF4PSO3X+yACbrFOKCXAdQZCFjJfNt+2LHwxteayad3JNJJ/e6kbWWcqnt2EC6a0pF3gKoSM/Ik5mj4Q1Mt/iejWgYIJFIuMByMO9QKrVSHV412E/IqOk2gnbUbHS0kXlPQ1WOoB0Gkf3+udzfm/zcSGDQuvwD+OkrtBmUkF+L5vP5bY0EbNs2wPZNOxgDfPdr4dVK09lGArHWgyeBZvwHZoBiUFRwRieeH9mq+cF44ZAxTNakijI2OduOyzsVRkQ5DFxAdN7z5O6glVwAeDg+c0JF7iCcAwKbnivabjI3k4uo5EXJeMh9RZ6pJ80u7pfqPU2RbwgXa5oR1adDvVc+GoAoy30ivDbotKg3p8q92+mrSwF5IHVpyf8Hm1aVlxF+9xN8Gsuy1iPeSifwBpE5YygOD78K8S8E8ER1oomV85Zlrf93UVmnEB9zZm1Vldr8mDNrZ51CvJ7/F1GSxMWu7PxyAAAAAElFTkSuQmCC"
+GITHUB_ICON_HOT = "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAB40lEQVQ4jY2TvYsTURTFf/dNJCaZsHHEXhBBkVSChY34sYVY+EesoJYWVjZbCTZ+4GfAP0JsttFgbaXBtXW1lN15E+fNS3Zx3rWZiTEQ4q3eve+c8+653CcshHNp3yA3BC4rHAcQ2FF4V6q+7naTL/N4qQ+q2pz68SNVvQmYReEqAiKvWu21OyJyMBNQ1eakyLaAi0uIizFsdXpXReTAAEzd+HFF/qQit4BRBUyBPQCFryp6G/gIXJr47OHMs3e29M7qJE8HVUeRtbZXP5em6ZqqNgC8s0+8s+qd/Z3ne2caBtmoPQeRBoCIlEBWCyRJMp6bmkEBiCIxG0Zhvb6LQvRgpXsJM4zAunhnfwFdoGjHR+L/maB39idwDMgNEFX1pqoeWkVWVQN0qtQYkB9V0vDeXlklMHXZBaBdWdgxCMO/nuTpfr57eil5PD6pIi9m3QhDEzQMgKAq94HPpUQj7+xb78fnamBRZGd9bt+EKGyDnqrKoQxh0IjjZDQpsgHoXUXOGw27KnKiLM23WqAszfeGKa//047wshsf3V5c5URF75kg/nDc+yAiWuO9s+XcH3nf6vSuicj+/HSbvsie11tZb96cQPDOlr6wz1S1uXTKzqX9Irebqirz9SK3m86l/UX8HzcE/bZHI9XEAAAAAElFTkSuQmCC"
 
 QUALITY_LABELS = {
     "Draft (fastest, smallest)": "draft",
@@ -248,6 +254,26 @@ class App(tk.Tk):
         self.log.grid_remove()
         self._log_row = root
         self._toggle_out()
+
+        # Credit, bottom right: GitHub mark and copyright, opens the repository.
+        credit = tk.Frame(root, bg=P["bg"], cursor="hand2")
+        credit.grid(row=8, column=0, sticky="e", pady=(8, 0))
+        self._gh_icon = tk.PhotoImage(data=GITHUB_ICON)
+        self._gh_icon_hot = tk.PhotoImage(data=GITHUB_ICON_HOT)
+        icon = tk.Label(credit, image=self._gh_icon, bg=P["bg"], bd=0)
+        text = tk.Label(credit, text="\u00a9 2026 Bagareal", bg=P["bg"], fg=P["muted"],
+                        font=self.fonts["small"], bd=0)
+        icon.pack(side="left")
+        text.pack(side="left", padx=(6, 0))
+
+        def hot(on):
+            icon.configure(image=self._gh_icon_hot if on else self._gh_icon)
+            text.configure(fg=P["accent"] if on else P["muted"])
+
+        for w in (credit, icon, text):
+            w.bind("<Button-1>", lambda _e: webbrowser.open(REPO_URL))
+            w.bind("<Enter>", lambda _e: hot(True))
+            w.bind("<Leave>", lambda _e: hot(False))
 
         if self.dnd:
             for w in (self.drop, z, zb, self.tree, card, *z.winfo_children()):
